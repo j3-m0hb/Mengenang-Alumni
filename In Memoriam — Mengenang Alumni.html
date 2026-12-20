@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>In Memoriam — Mengenang Alumni</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Elegan) & Plus Jakarta Sans (Modern UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --gold-primary: #d4af37;
+      --gold-soft: #f3e5ab;
+      --bg-dark: #090b10;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .font-serif-elegant {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Latar Belakang Radial Hangat Emas */
+    .ambient-bg {
+      background: radial-gradient(
+        circle at 50% 42%,
+        rgba(212, 175, 55, 0.13) 0%,
+        rgba(15, 23, 42, 0.65) 45%,
+        #090b10 85%
+      );
+    }
+
+    /* Animasi Cahaya Lilin / Halo Berdenyut */
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.42;
+      }
+      50% {
+        transform: scale(1.1);
+        opacity: 0.78;
+      }
+    }
+
+    .candle-halo {
+      animation: pulseGlow 4.5s ease-in-out infinite;
+    }
+
+    /* Animasi Transisi Slide Halus (Fade, Blur, Scale & Slide) */
+    .slide-container {
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.9s ease;
+    }
+
+    .slide-enter {
+      opacity: 0;
+      transform: translateY(24px) scale(0.97);
+      filter: blur(6px);
+    }
+
+    .slide-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0px);
+    }
+
+    .slide-exit {
+      opacity: 0;
+      transform: translateY(-20px) scale(1.02);
+      filter: blur(6px);
+    }
+
+    /* Bingkai Foto Emas */
+    .gold-frame {
+      box-shadow:
+        0 0 42px rgba(212, 175, 55, 0.22),
+        inset 0 0 18px rgba(212, 175, 55, 0.25);
+      border: 1.5px solid rgba(212, 175, 55, 0.6);
+    }
+
+    /* Progress Bar Halus */
+    .progress-fill {
+      transition: width 0.08s linear;
+    }
+
+    /* Custom Scrollbar untuk Daftar Modal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.35);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.55);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen relative flex flex-col justify-between ambient-bg">
+
+  <!-- Canvas Partikel Cahaya Lentera & Kelopak Emas Melayang -->
+  <canvas id="particleCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Header Atas -->
+  <header class="relative z-10 pt-5 sm:pt-7 px-4 sm:px-8 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="relative flex h-2.5 w-2.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400"></span>
+      </div>
+      <span class="text-[10px] sm:text-xs uppercase tracking-[0.28em] sm:tracking-[0.35em] text-amber-300/85 font-medium">
+        In Memoriam • Temu Kangen Alumni
+      </span>
+    </div>
+
+    <!-- Toolbar Kontrol Cepat -->
+    <div class="flex items-center gap-1 sm:gap-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-full px-2.5 sm:px-3 py-1.5 shadow-lg">
+      <button id="btnPrev" title="Sebelumnya (Panah Kiri)" class="p-1.5 text-slate-300 hover:text-amber-300 transition rounded-full hover:bg-white/5" aria-label="Slide Sebelumnya">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+
+      <button id="btnPlayPause" title="Jeda / Putar (Spasi)" class="p-1.5 text-amber-300 hover:text-amber-200 transition rounded-full hover:bg-white/5" aria-label="Jeda atau Putar">
+        <svg id="iconPause" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/>
+        </svg>
+        <svg id="iconPlay" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-5.197-3.027A1 1 0 008 9.003v5.994a1 1 0 001.555.832l5.197-3.027a1 1 0 000-1.664z"/>
+        </svg>
+      </button>
+
+      <button id="btnNext" title="Berikutnya (Panah Kanan)" class="p-1.5 text-slate-300 hover:text-amber-300 transition rounded-full hover:bg-white/5" aria-label="Slide Berikutnya">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+
+      <div class="h-4 w-[1px] bg-white/15 mx-0.5 sm:mx-1"></div>
+
+      <button id="btnEditData" class="text-[11px] sm:text-xs text-slate-200 hover:text-amber-300 px-2 sm:px-2.5 py-1 transition rounded-full hover:bg-white/5 font-medium">
+        Kelola Daftar
+      </button>
+
+      <button id="btnFullscreen" title="Layar Penuh" class="p-1.5 text-slate-300 hover:text-amber-300 transition rounded-full hover:bg-white/5" aria-label="Layar Penuh">
+        <svg id="iconExpand" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+        <svg id="iconCompress" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Area Utama Slide -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-5 sm:px-8 text-center">
+    <div id="slideCard" class="slide-container slide-active max-w-3xl w-full flex flex-col items-center">
+
+      <!-- Foto / Monogram dengan Cahaya Halo -->
+      <div class="relative mb-6 sm:mb-8">
+        <div class="candle-halo absolute -inset-5 rounded-full bg-amber-400/20 blur-2xl"></div>
+        <div id="photoWrapper" class="relative w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-full gold-frame overflow-hidden bg-slate-900/90 flex items-center justify-center">
+          <!-- Diisi otomatis via JavaScript -->
+        </div>
+        <!-- Lencana "Mengenang" -->
+        <div class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 bg-slate-950/95 border border-amber-400/55 px-4 py-0.5 rounded-full shadow-lg whitespace-nowrap">
+          <span class="text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-amber-300 font-medium">Mengenang</span>
+        </div>
+      </div>
+
+      <!-- Nama Lengkap Almarhum / Almarhumah -->
+      <h1 id="alumniName" class="font-serif-elegant text-3xl sm:text-5xl md:text-6xl font-semibold tracking-wide text-amber-50 drop-shadow-sm mb-2 leading-tight">
+        Alm. H. Ahmad Hidayat, S.T.
+      </h1>
+
+      <!-- Angkatan / Jurusan & Tanggal Lahir — Wafat -->
+      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm md:text-base text-amber-300/90 font-medium tracking-wider mb-5 sm:mb-6">
+        <span id="alumniBatch">Angkatan 1998 • Teknik Mesin</span>
+        <span class="text-amber-500/50">•</span>
+        <span id="alumniDates">14 Mei 1980 — 12 Agustus 2024</span>
+      </div>
+
+      <!-- Garis Ornamen Emas dengan Berlian di Tengah -->
+      <div class="flex items-center justify-center gap-3 w-56 sm:w-64 mb-5 sm:mb-6 opacity-75">
+        <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent to-amber-400"></div>
+        <div class="w-1.5 h-1.5 rotate-45 bg-amber-400"></div>
+        <div class="h-[1px] flex-1 bg-gradient-to-l from-transparent to-amber-400"></div>
+      </div>
+
+      <!-- Doa / Kutipan Kenangan -->
+      <p id="alumniQuote" class="font-serif-elegant italic text-lg sm:text-xl md:text-2xl text-slate-300/95 max-w-2xl leading-relaxed px-2">
+        “Semoga Allah SWT menerima seluruh amal ibadahnya, mengampuni segala khilafnya, dan menempatkannya di tempat terbaik di sisi-Nya. Al-Fatihah.”
+      </p>
+    </div>
+  </main>
+
+  <!-- Footer & Indikator Slide -->
+  <footer class="relative z-10 pb-6 px-6 sm:px-8 flex flex-col items-center gap-4">
+    <!-- Dots Indikator -->
+    <div id="dotsContainer" class="flex items-center flex-wrap justify-center gap-2"></div>
+
+    <!-- Counter, Progress Bar & Label Al-Fatihah -->
+    <div class="w-full max-w-md flex items-center gap-4 text-xs text-slate-400">
+      <span id="slideCounter" class="tabular-nums font-medium text-amber-300/85">01 / 05</span>
+      <div class="flex-1 h-1 bg-white/10 rounded-full overflow-hidden">
+        <div id="progressBar" class="progress-fill h-full bg-gradient-to-r from-amber-500/70 to-amber-300 w-0"></div>
+      </div>
+      <span class="text-[11px] tracking-widest uppercase text-slate-400/90 font-medium">Al-Fatihah</span>
+    </div>
+  </footer>
+
+  <!-- Modal Kelola Daftar Nama Alumni -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl text-slate-200 max-h-[90vh] flex flex-col">
+      <!-- Header Modal -->
+      <div class="flex items-start justify-between pb-4 border-b border-slate-800 gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-semibold text-amber-300">Kelola Daftar Alumni (In Memoriam)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Tambah atau hapus daftar nama. Perubahan tersimpan otomatis di browser Anda.</p>
+        </div>
+        <button id="btnCloseModal" class="text-slate-400 hover:text-white text-2xl leading-none px-1" aria-label="Tutup">&times;</button>
+      </div>
+
+      <!-- Pesan Notifikasi Inline (Pengganti alert) -->
+      <div id="modalNotice" class="hidden mt-3 text-xs px-3.5 py-2 rounded-lg border"></div>
+
+      <!-- Form Tambah Alumni Baru -->
+      <form id="addAlumniForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 my-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+        <input type="text" id="inputName" placeholder="Nama Lengkap (mis: Alm. Budi Santoso)" required
+          class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        <input type="text" id="inputBatch" placeholder="Angkatan / Jurusan (mis: Angkatan 2001)" required
+          class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        <input type="text" id="inputDates" placeholder="Tahun Lahir — Wafat (mis: 1983 — 2025)" required
+          class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        <input type="url" id="inputPhoto" placeholder="URL Foto (opsional, kosongkan untuk monogram)"
+          class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        <textarea id="inputQuote" rows="2" placeholder="Doa / Kutipan kenangan (opsional)"
+          class="md:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+        <div class="md:col-span-2 flex items-center justify-end gap-2 pt-1">
+          <button type="submit"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg transition shadow-md">
+            + Tambahkan ke Slide
+          </button>
+        </div>
+      </form>
+
+      <!-- Daftar Nama Saat Ini (Scrollable) -->
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Daftar Saat Ini</h3>
+        <span id="listCountBadge" class="text-[11px] text-amber-300/80 font-medium">5 nama</span>
+      </div>
+      <div id="alumniListContainer" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-1 min-h-[120px]">
+        <!-- Diisi otomatis via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA DEFAULT ALUMNI (Dapat diubah lewat tombol "Kelola Daftar")
+    // =========================================================================
+    const STORAGE_KEY = 'inMemoriamAlumni';
+    const DEFAULT_QUOTE = '“Semoga husnul khotimah dan mendapatkan tempat terbaik di sisi-Nya. Al-Fatihah.”';
+
+    const defaultAlumni = [
+      {
+        name: 'Alm. H. Ahmad Hidayat, S.T.',
+        batch: 'Angkatan 1998 • Teknik Mesin',
+        dates: '14 Mei 1980 — 12 Agustus 2024',
+        photo: '',
+        quote: '“Semoga Allah SWT menerima seluruh amal ibadahnya, mengampuni segala khilafnya, dan menempatkannya di tempat terbaik di sisi-Nya. Al-Fatihah.”'
+      },
+      {
+        name: 'Almh. Hj. Siti Nurhaliza, S.Pd.',
+        batch: 'Angkatan 2002 • Pendidikan Bahasa',
+        dates: '03 November 1984 — 19 Januari 2025',
+        photo: '',
+        quote: '“Kebaikan, senyum tulus, dan dedikasimu akan selalu hidup dalam kenangan kami sahabat-sahabatmu. Selamat jalan menuju keabadian.”'
+      },
+      {
+        name: 'Alm. Drs. Bambang Sudjatmiko',
+        batch: 'Angkatan 1995 • Ekonomi',
+        dates: '22 Juli 1977 — 08 Maret 2025',
+        photo: '',
+        quote: '“Sahabat terbaik yang selalu hadir membawa keteduhan. Semoga husnul khotimah dan keluarga yang ditinggalkan diberi ketabahan.”'
+      },
+      {
+        name: 'Almh. Rina Kartika Sari, S.Kom.',
+        batch: 'Angkatan 2008 • Informatika',
+        dates: '17 Februari 1990 — 29 Oktober 2025',
+        photo: '',
+        quote: '“Ragamu telah tiada, namun persaudaraan dan kenangan indah masa sekolah tak akan pernah lekang oleh waktu.”'
+      },
+      {
+        name: 'Alm. Ir. Dedi Kurniawan',
+        batch: 'Angkatan 1999 • Teknik Sipil',
+        dates: '09 Desember 1981 — 04 Februari 2026',
+        photo: '',
+        quote: '“Allahummaghfirlahu warhamhu wa ‘afihi wa’fu ‘anhu. Terima kasih atas segala kebaikan selama bersama kami.”'
+      }
+    ];
+
+    function loadAlumniData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Gagal membaca data dari localStorage:', err);
+      }
+      return [...defaultAlumni];
+    }
+
+    function saveAlumniData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(alumniData));
+      } catch (err) {
+        console.error('Gagal menyimpan data ke localStorage:', err);
+      }
+    }
+
+    let alumniData = loadAlumniData();
+    let currentIndex = 0;
+    let isPlaying = true;
+    let isTransitioning = false;
+    const SLIDE_DURATION = 7000; // 7 detik per slide
+    let elapsed = 0;
+    let lastTimestamp = null;
+
+    // Elemen DOM
+    const slideCard = document.getElementById('slideCard');
+    const photoWrapper = document.getElementById('photoWrapper');
+    const alumniName = document.getElementById('alumniName');
+    const alumniBatch = document.getElementById('alumniBatch');
+    const alumniDates = document.getElementById('alumniDates');
+    const alumniQuote = document.getElementById('alumniQuote');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const editModal = document.getElementById('editModal');
+    const alumniListContainer = document.getElementById('alumniListContainer');
+    const listCountBadge = document.getElementById('listCountBadge');
+    const modalNotice = document.getElementById('modalNotice');
+
+    // Helper: Escaping HTML agar aman dari karakter khusus
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Helper: Membuat inisial monogram dengan menghapus gelar/awalan umum
+    function getInitials(name) {
+      const clean = name
+        .replace(/\b(Alm|Almh|H|Hj|Drs|Ir)\.\s*/gi, '')
+        .replace(/,\s*.*$/, '')
+        .trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+      return (clean.slice(0, 2) || 'IM').toUpperCase();
+    }
+
+    // Helper: Membuat elemen monogram HTML
+    function createMonogramHTML(name) {
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-slate-800 to-slate-950 text-amber-300/95">
+          <span class="font-serif-elegant text-4xl sm:text-5xl md:text-6xl font-semibold tracking-wider">${escapeHtml(getInitials(name))}</span>
+        </div>
+      `;
+    }
+
+    // Menampilkan pesan notifikasi di dalam modal (pengganti alert)
+    let noticeTimer = null;
+    function showModalNotice(message, type = 'warning') {
+      modalNotice.textContent = message;
+      modalNotice.className = `mt-3 text-xs px-3.5 py-2 rounded-lg border ${
+        type === 'error'
+          ? 'bg-rose-500/10 border-rose-500/40 text-rose-300'
+          : 'bg-amber-500/10 border-amber-500/40 text-amber-200'
+      }`;
+      modalNotice.classList.remove('hidden');
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => {
+        modalNotice.classList.add('hidden');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 2. LOGIKA SLIDE & TRANSISI
+    // =========================================================================
+    function renderDots() {
+      dotsContainer.innerHTML = '';
+      alumniData.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.setAttribute('aria-label', `Tampilkan slide ${idx + 1}`);
+        dot.className = `h-1.5 rounded-full transition-all duration-500 ${
+          idx === currentIndex ? 'w-8 bg-amber-400 shadow-[0_0_8px_rgba(212,175,55,0.6)]' : 'w-1.5 bg-white/25 hover:bg-white/50'
+        }`;
+        dot.addEventListener('click', () => goToSlide(idx));
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function updateSlideContent(index) {
+      const item = alumniData[index];
+      if (!item) return;
+
+      alumniName.textContent = item.name;
+      alumniBatch.textContent = item.batch;
+      alumniDates.textContent = item.dates;
+      alumniQuote.textContent = item.quote && item.quote.trim() !== '' ? item.quote : DEFAULT_QUOTE;
+
+      if (item.photo && item.photo.trim() !== '') {
+        const img = document.createElement('img');
+        img.src = item.photo.trim();
+        img.alt = item.name;
+        img.className = 'w-full h-full object-cover grayscale contrast-110';
+        img.onerror = () => {
+          photoWrapper.innerHTML = createMonogramHTML(item.name);
+        };
+        photoWrapper.innerHTML = '';
+        photoWrapper.appendChild(img);
+      } else {
+        photoWrapper.innerHTML = createMonogramHTML(item.name);
+      }
+
+      slideCounter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(alumniData.length).padStart(2, '0')}`;
+      renderDots();
+    }
+
+    function goToSlide(newIndex) {
+      if (alumniData.length === 0 || isTransitioning) return;
+      isTransitioning = true;
+
+      slideCard.classList.remove('slide-active');
+      slideCard.classList.add('slide-exit');
+
+      setTimeout(() => {
+        currentIndex = (newIndex + alumniData.length) % alumniData.length;
+        updateSlideContent(currentIndex);
+
+        slideCard.classList.remove('slide-exit');
+        slideCard.classList.add('slide-enter');
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            slideCard.classList.remove('slide-enter');
+            slideCard.classList.add('slide-active');
+            isTransitioning = false;
+          });
+        });
+      }, 550);
+
+      elapsed = 0;
+      progressBar.style.width = '0%';
+    }
+
+    // Loop Animasi Progress Bar & Auto-Slide
+    function animateLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      if (isPlaying && alumniData.length > 1 && editModal.classList.contains('hidden')) {
+        elapsed += delta;
+        const pct = Math.min((elapsed / SLIDE_DURATION) * 100, 100);
+        progressBar.style.width = `${pct}%`;
+
+        if (elapsed >= SLIDE_DURATION) {
+          goToSlide(currentIndex + 1);
+        }
+      }
+      requestAnimationFrame(animateLoop);
+    }
+
+    // =========================================================================
+    // 3. KONTROL TOMBOL, KEYBOARD & LAYAR PENUH
+    // =========================================================================
+    document.getElementById('btnNext').addEventListener('click', () => goToSlide(currentIndex + 1));
+    document.getElementById('btnPrev').addEventListener('click', () => goToSlide(currentIndex - 1));
+
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const iconPause = document.getElementById('iconPause');
+    const iconPlay = document.getElementById('iconPlay');
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      iconPause.classList.toggle('hidden', !isPlaying);
+      iconPlay.classList.toggle('hidden', isPlaying);
+    }
+    btnPlayPause.addEventListener('click', togglePlay);
+
+    // Fullscreen Toggle
+    const iconExpand = document.getElementById('iconExpand');
+    const iconCompress = document.getElementById('iconCompress');
+    document.getElementById('btnFullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = Boolean(document.fullscreenElement);
+      iconExpand.classList.toggle('hidden', isFs);
+      iconCompress.classList.toggle('hidden', !isFs);
+    });
+
+    // Shortcut Keyboard (nonaktif saat modal terbuka)
+    document.addEventListener('keydown', (e) => {
+      if (!editModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') {
+          editModal.classList.add('hidden');
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+      if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    // =========================================================================
+    // 4. MODAL KELOLA DAFTAR ALUMNI
+    // =========================================================================
+    function renderManageList() {
+      alumniListContainer.innerHTML = '';
+      listCountBadge.textContent = `${alumniData.length} nama`;
+
+      alumniData.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 bg-slate-950/70 border border-slate-800 px-4 py-2.5 rounded-xl text-sm';
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'min-w-0';
+        infoDiv.innerHTML = `
+          <div class="font-medium text-amber-100 truncate">${escapeHtml(item.name)}</div>
+          <div class="text-xs text-slate-400 truncate">${escapeHtml(item.batch)} • ${escapeHtml(item.dates)}</div>
+        `;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'shrink-0 text-xs text-rose-400 hover:text-rose-200 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 transition';
+        delBtn.textContent = 'Hapus';
+        delBtn.addEventListener('click', () => deleteAlumni(idx));
+
+        row.appendChild(infoDiv);
+        row.appendChild(delBtn);
+        alumniListContainer.appendChild(row);
+      });
+    }
+
+    function deleteAlumni(idx) {
+      if (alumniData.length <= 1) {
+        showModalNotice('Minimal harus ada 1 nama alumni di dalam daftar.', 'error');
+        return;
+      }
+      alumniData.splice(idx, 1);
+      saveAlumniData();
+      if (currentIndex >= alumniData.length) {
+        currentIndex = 0;
+      }
+      updateSlideContent(currentIndex);
+      renderManageList();
+      showModalNotice('Data alumni berhasil dihapus.', 'warning');
+    }
+
+    document.getElementById('btnEditData').addEventListener('click', () => {
+      modalNotice.classList.add('hidden');
+      renderManageList();
+      editModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      editModal.classList.add('hidden');
+    });
+
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) {
+        editModal.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('addAlumniForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawQuote = document.getElementById('inputQuote').value.trim();
+
+      alumniData.push({
+        name: document.getElementById('inputName').value.trim(),
+        batch: document.getElementById('inputBatch').value.trim(),
+        dates: document.getElementById('inputDates').value.trim(),
+        photo: document.getElementById('inputPhoto').value.trim(),
+        quote: rawQuote ? rawQuote : DEFAULT_QUOTE
+      });
+
+      saveAlumniData();
+      e.target.reset();
+      renderManageList();
+      currentIndex = alumniData.length - 1;
+      updateSlideContent(currentIndex);
+      elapsed = 0;
+      progressBar.style.width = '0%';
+      showModalNotice('Nama alumni berhasil ditambahkan ke slide.', 'warning');
+    });
+
+    // =========================================================================
+    // 5. EFEK PARTIKEL CAHAYA LENTERA & KELOPAK EMAS MELAYANG (CANVAS)
+    // =========================================================================
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    const particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.reset(true);
+      }
+
+      reset(initial = false) {
+        this.x = Math.random() * canvas.width;
+        this.y = initial ? Math.random() * canvas.height : canvas.height + 24;
+        this.size = Math.random() * 3 + 1;
+        this.speedY = -(Math.random() * 0.45 + 0.14);
+        this.speedX = (Math.random() - 0.5) * 0.32;
+        this.opacity = Math.random() * 0.55 + 0.15;
+        this.isPetal = Math.random() > 0.62;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.015;
+      }
+
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX + Math.sin(this.angle) * 0.22;
+        this.angle += this.spin;
+
+        if (this.y < -24) {
+          this.reset(false);
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.globalAlpha = this.opacity;
+
+        if (this.isPetal) {
+          // Kelopak bunga emas lembut
+          ctx.fillStyle = '#f3e5ab';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.size * 1.9, this.size * 0.85, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Cahaya lentera emas lembut
+          const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size * 2.6);
+          grad.addColorStop(0, 'rgba(212, 175, 55, 0.9)');
+          grad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size * 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 65; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    // Inisialisasi Aplikasi
+    window.addEventListener('load', () => {
+      updateSlideContent(0);
+      requestAnimationFrame(animateLoop);
+      animateParticles();
+    });
+  </script>
+</body>
+</html>
